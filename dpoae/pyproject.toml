@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpoae"
+version = "0.1.0"
+description = "DPOAE measurement and screening analysis after Chan et al., Nat Biomed Eng 2022"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "matplotlib>=3.5"]
+
+[project.scripts]
+dpoae = "dpoae.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dpoae*"]
