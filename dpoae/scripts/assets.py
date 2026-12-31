@@ -252,35 +252,80 @@ def illus_noise_window(path: str) -> str:
 
 
 def illus_averaging_gain(path: str) -> str:
-    """Why averaging works, and why an off-grid tone is destroyed by it."""
-    use_nature_style()
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 2.9))
+    """Why averaging works, and why an off-grid tone is destroyed by it.
 
-    t = np.arange(0, 3.0, 1 / 2000)
+    Both panels are computed, not sketched. The left panel averages the actual
+    windows it draws, so the blue trace really is the mean of the grey one. The
+    right panel runs synthetic tones through the package's own measurement path,
+    so the numbers match what the analysis would report.
+    """
+    from dpoae.analysis import measure_band
+    from dpoae.stimulus import plan_primaries
+
+    use_nature_style()
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 2.9))
     rng = np.random.default_rng(11)
+
+    # --- left: one signal, cut into windows, genuinely averaged -------------
+    # 64 windows, so residual noise is sd/8 and the tone is unmistakable.
+    fs, f0, nwin, noise_sd = 2000.0, 5.0, 64, 3.0
+    n = int(fs)                                   # 1 s window
+    t = np.arange(n) / fs
+    clean = np.sin(2 * np.pi * f0 * t)
+    windows = clean + noise_sd * rng.standard_normal((nwin, n))
+    averaged = windows.mean(axis=0)               # the real average
+
     ax = axes[0]
-    ax.plot(t[:600], (np.sin(2 * np.pi * 5 * t) + 1.5 * rng.standard_normal(len(t)))[:600],
-            lw=0.5, color=INK_MUTED, alpha=0.75, label="1 window")
-    ax.plot(t[:600], (np.sin(2 * np.pi * 5 * t)
-                      + 1.5 / np.sqrt(16) * rng.standard_normal(len(t)))[:600],
-            lw=1.0, color=BLUE, label="16 windows averaged")
+    show = slice(0, int(0.6 * fs))
+    ax.plot(t[show], windows[0][show], lw=0.4, color=INK_MUTED, alpha=0.5,
+            label="1 window", zorder=1)
+    ax.plot(t[show], averaged[show], lw=1.6, color=BLUE, zorder=3,
+            label=f"mean of {nwin} windows")
+    # drawn last and thinner, so it reads as the blue trace tracking it
+    ax.plot(t[show], clean[show], lw=0.9, color=GREEN, ls="--", zorder=4,
+            label="the tone underneath")
     ax.set_xlabel("Time (s)", fontsize=9, family=ARIAL)
     ax.set_ylabel("Amplitude", fontsize=9, family=ARIAL)
-    ax.set_title("Averaging removes random noise", fontsize=9,
-                 family=ARIAL, loc="left")
-    ax.legend(frameon=False, fontsize=7.5)
+    ax.set_title("Averaging reveals the tone", fontsize=9, family=ARIAL, loc="left")
+    ax.set_ylim(-10, 15)                          # headroom so the legend clears
+    ax.set_yticks([-10, -5, 0, 5, 10])
+    ax.legend(frameon=False, fontsize=7.5, loc="upper center", ncol=3,
+              handlelength=1.5, columnspacing=0.9, handletextpad=0.4)
+
+    # --- right: real SNR from the package, on-grid vs off-grid --------------
+    rate = 44100.0
+    plan = plan_primaries(2000.0, 1.22)
+    durations = [1, 2, 3, 4, 5, 6, 7, 8]
+
+    def snr_curve(f1, f2, seconds=9.0, seed=4):
+        r = np.random.default_rng(seed)
+        f_dp = 2 * f1 - f2
+        m = int(seconds * rate)
+        tt = np.arange(m) / rate
+        x = (10 ** (-20 / 20) * np.sin(2 * np.pi * f1 * tt)
+             + 10 ** (-30 / 20) * np.sin(2 * np.pi * f2 * tt + 0.4)
+             + 10 ** (-70 / 20) * np.sin(2 * np.pi * f_dp * tt + 1.1)
+             + 10 ** (-78 / 20) * r.standard_normal(m))
+        return [measure_band(x, rate, f1, f2, duration_s=d).snr for d in durations]
+
+    on = snr_curve(plan["f1"], plan["f2"])
+    off = snr_curve(2000.0 / 1.22, 2000.0)        # f1 = 1,639.344 Hz, off grid
 
     ax = axes[1]
-    n = np.arange(1, 17)
-    ax.plot(n, 20 * np.log10(1 / np.sqrt(n)), "o-", color=BLUE, ms=3.5,
+    ax.plot(durations, on, "o-", color=BLUE, ms=3.8, lw=1.3,
             label="on the 1 Hz grid")
-    off = 20 * np.log10(np.abs(np.sinc(0.344 * n)) + 1e-3)
-    ax.plot(n, off, "s--", color=ORANGE, ms=3.5, label="off grid (1,278.7 Hz)")
+    ax.plot(durations, off, "s--", color=ORANGE, ms=3.8, lw=1.3,
+            label="off grid ($f_1$ = 1,639.34 Hz)")
+    ax.axhline(7.0, color=INK_MUTED, ls=":", lw=0.8)
+    ax.annotate("7 dB threshold", (durations[0], 7.0), xytext=(2, -3),
+                textcoords="offset points", ha="left", va="top",
+                fontsize=7, color=INK_MUTED, family=ARIAL)
     ax.set_xlabel("Windows averaged", fontsize=9, family=ARIAL)
-    ax.set_ylabel("Level change (dB)", fontsize=9, family=ARIAL)
-    ax.set_title("An off-grid tone is cancelled too", fontsize=9,
+    ax.set_ylabel("Measured SNR (dB)", fontsize=9, family=ARIAL)
+    ax.set_title("The same emission, on and off the grid", fontsize=9,
                  family=ARIAL, loc="left")
-    ax.legend(frameon=False, fontsize=7.5, loc="lower left")
+    ax.set_xticks(durations)
+    ax.legend(frameon=False, fontsize=7.5, loc="center left")
 
     for ax in axes:
         for side in ("top", "right"):

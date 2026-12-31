@@ -371,8 +371,10 @@ def _write_figures(args, calib, recs, rows_h2, rows_level,
         if by_side:
             ncol = max(len(v) for v in by_side.values())
             nrow = len(by_side)
+            # Shared y so levels are comparable across bands and ears; with
+            # independent scales the eye reads equal bar heights as equal levels.
             fig, axes = plots.figure(ncols=ncol, nrows=nrow,
-                                     panel_w=2.2, panel_h=1.70)
+                                     panel_w=2.2, panel_h=1.70, sharey=True)
             for i, (side, picks) in enumerate(by_side.items()):
                 for j in range(ncol):
                     ax = axes[i * ncol + j]

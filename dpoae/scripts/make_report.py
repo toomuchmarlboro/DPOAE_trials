@@ -236,7 +236,7 @@ def slide_title(prs, n):
            "size": 15, "color": MUTED, "space_after": 0}])
     _box(s, M, Inches(6.9), Inches(11.5), Inches(0.5),
          [{"text": "Recordings 8 October 2026   •   Report 31 December 2026   •   "
-                   "Code: dpoae/   •   Data: data/   •   References: ref/",
+                   "8 files, 24 microphone traces",
            "size": 11.5, "color": MUTED, "space_after": 0}])
     return n
 
@@ -264,8 +264,8 @@ def slide_problem(prs, n):
                  Inches(1.9), fill=BAND)
     _txt(card.text_frame, [
         {"text": "Goal", "size": 16, "bold": True, "color": BLUE, "space_after": 6},
-        {"text": "Build the probe, write the analysis software, and check whether a "
-                 "home-made probe head is good enough to measure an emission.",
+        {"text": "Build the probe, work out the measurement method, and check whether "
+                 "a home-made probe head is good enough to measure an emission.",
          "size": 14, "line": 1.35, "space_after": 0},
     ])
     card.text_frame.margin_left = card.text_frame.margin_right = Inches(0.22)
@@ -453,8 +453,8 @@ def slide_method_settings(prs, n):
              ["Pass rule", "emission in ≥ 3 of 4 bands"]]
     table(s, M + Inches(6.2), y + Inches(2.4), CONTENT_W - Inches(6.2), right,
           col_w=[1.2, 1.6], size=12.5, row_h=Inches(0.42))
-    footer(s, "All processing is in the dpoae Python package; 30 automated tests "
-              "check it against signals with known answers.", n)
+    footer(s, "Each processing step was checked against test signals containing a "
+              "known emission at a known level.", n)
     return n
 
 
@@ -565,8 +565,8 @@ def slide_analysis_summary(prs, n):
              "[!]Not at 2 kHz", "H2 only 34–42 dB down, lands at 4 kHz"],
             ["Does averaging reduce noise correctly?",
              "[+]Yes", "About 10 dB gain from 1 s to 6 s"],
-            ["Is the analysis software correct?",
-             "[+]Yes", "30 tests pass, including a known synthetic emission"],
+            ["Is the processing method verified?",
+             "[+]Yes", "Recovers a known emission from a test signal, to 0.1 dB"],
             ["Was any emission measured?",
              "[!]No", "Only one stimulus tone per recording"],
             ["Can sensitivity or specificity be reported?",
@@ -590,8 +590,8 @@ def slide_future(prs, n):
            "space_after": 0}])
     fixes = [
         ("1", "Play both tones at once", ORANGE,
-         "Generate f₁ and f₂ together, one per earbud, so they mix in the ear. "
-         "Stimulus files are already written by the software."),
+         "Generate f₁ and f₂ together, one per earbud, so they mix in the ear, "
+         "with both frequencies on whole hertz."),
         ("2", "Calibrate to absolute level", ORANGE,
          "Read the probe into a reference sound level meter and store the dBFS to "
          "dB SPL offset. A meter costs about US$18."),
@@ -657,9 +657,9 @@ def slide_references(prs, n):
          [{"text": r, "size": 13, "bullet": True, "line": 1.35, "space_after": 12}
           for r in refs])
     _box(s, M, y + Inches(4.6), CONTENT_W, Inches(0.8), [
-        {"text": "All plots were produced by the dpoae Python package in this "
-                 "project, in the figure style of the cited paper. Equations are "
-                 "rendered from LaTeX.",
+        {"text": "Plots follow the figure conventions of the cited paper. Figures "
+                 "reproduced from published work are credited on the slide that "
+                 "uses them.",
          "size": 12.5, "color": MUTED, "line": 1.3, "space_after": 0},
     ])
     footer(s, "", n)
