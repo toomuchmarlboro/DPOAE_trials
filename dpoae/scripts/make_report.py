@@ -350,28 +350,34 @@ def slide_theory_measuring(prs, n):
     equation(s, "coherent_average", M, y + Inches(0.95), Inches(2.7), Inches(0.75))
     equation(s, "noise_reduction", M + Inches(3.3), y + Inches(0.95),
              Inches(2.4), Inches(0.75))
-    equation(s, "snr", M, y + Inches(2.55), Inches(3.2), Inches(0.85))
-    equation(s, "pass_rule", M, y + Inches(4.05), Inches(5.8), Inches(0.62))
+    equation(s, "snr", M, y + Inches(2.4), Inches(3.2), Inches(0.85))
+    _box(s, M, y + Inches(3.9), Inches(6.2), Inches(0.5), [
+        {"text": "An emission counts as present at SNR ≥ 7 dB. An ear passes when "
+                 "3 of the 4 bands show one.", "size": 13.5, "line": 1.3,
+         "space_after": 0},
+    ])
 
     _picture(s, os.path.join(ASSETS, "ill_noise_window.png"),
-             M + Inches(6.5), y + Inches(0.0), Inches(5.5), Inches(2.0))
-    caption(s, M + Inches(6.5), y + Inches(2.1), Inches(5.5),
+             M + Inches(6.5), y + Inches(0.0), Inches(5.5), Inches(1.4))
+    caption(s, M + Inches(6.5), y + Inches(1.46), Inches(5.5),
             "Noise is the mean of 200 bins each side of the signal bin, skipping two "
-            "guard bins.", size=11)
+            "guard bins.", size=10.5)
 
-    warn = _rect(s, M + Inches(6.5), y + Inches(2.7), Inches(5.6), Inches(2.25),
+    # The evidence sits with the claim it supports: this is where the
+    # on-grid requirement stated in the box below comes from.
+    _picture(s, os.path.join(ASSETS, "ill_grid_penalty.png"),
+             M + Inches(6.4), y + Inches(1.98), Inches(5.8), Inches(2.3))
+
+    warn = _rect(s, M + Inches(6.4), y + Inches(4.35), Inches(5.8), Inches(0.95),
                  fill=RGBColor(0xFD, 0xF2, 0xE9))
     _txt(warn.text_frame, [
-        {"text": "Why f₁ must be a whole number", "size": 14.5, "bold": True,
-         "color": ORANGE, "space_after": 6},
-        {"text": "Averaging only keeps tones that fit a whole number of cycles in one "
-                 "second. An off-grid tone drifts in phase and is cancelled with the "
-                 "noise. f₂ / 1.22 is never a whole number, so f₁ is rounded before "
-                 "it is played. Measured penalty if ignored: over 10 dB.",
-         "size": 13, "line": 1.3, "space_after": 0},
+        {"text": "f₂ / 1.22 is never a whole number, so f₁ is rounded onto the 1 Hz "
+                 "grid before it is played. An off-grid tone drifts in phase between "
+                 "windows and is cancelled along with the noise.",
+         "size": 12.5, "line": 1.3, "space_after": 0, "color": ORANGE},
     ])
     warn.text_frame.margin_left = warn.text_frame.margin_right = Inches(0.2)
-    warn.text_frame.margin_top = Inches(0.14)
+    warn.text_frame.margin_top = Inches(0.12)
     footer(s, "W = 200, L = 2, threshold 7 dB, 3-of-4 rule: all from Chan et al. "
               "2022, Methods.", n)
     return n

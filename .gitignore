@@ -27,6 +27,9 @@ dpoae/stimuli/
 *.aup3-wal
 *.aup3-shm
 
+# Office owner-lock files, created while a document is open
+~$*
+
 # OS
 Thumbs.db
 desktop.ini

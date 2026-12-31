@@ -264,6 +264,37 @@ def illus_averaging_gain(path: str) -> str:
 
     use_nature_style()
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 2.9))
+    _averaging_panels(axes)
+    fig.tight_layout()
+    fig.savefig(path, dpi=220, facecolor="white", bbox_inches="tight", pad_inches=0.06)
+    plt.close(fig)
+    return path
+
+
+def illus_grid_penalty(path: str) -> str:
+    """Just the on-grid versus off-grid comparison, sized to stay readable.
+
+    The two-panel version above is too wide to place on a slide without the
+    type dropping to about 6 pt, so the panel that carries the evidence is also
+    rendered on its own.
+    """
+    # Sized to the slot it occupies on the slide, so it is placed at roughly
+    # 1:1 and the type stays the size it was set at.
+    use_nature_style()
+    fig, ax = plt.subplots(figsize=(5.6, 2.25))
+    _grid_penalty_panel(ax)
+    fig.tight_layout()
+    fig.savefig(path, dpi=220, facecolor="white", bbox_inches="tight", pad_inches=0.06)
+    plt.close(fig)
+    return path
+
+
+def _averaging_panels(axes) -> None:
+    _averaging_time_panel(axes[0])
+    _grid_penalty_panel(axes[1])
+
+
+def _averaging_time_panel(ax) -> None:
     rng = np.random.default_rng(11)
 
     # --- left: one signal, cut into windows, genuinely averaged -------------
@@ -275,7 +306,6 @@ def illus_averaging_gain(path: str) -> str:
     windows = clean + noise_sd * rng.standard_normal((nwin, n))
     averaged = windows.mean(axis=0)               # the real average
 
-    ax = axes[0]
     show = slice(0, int(0.6 * fs))
     ax.plot(t[show], windows[0][show], lw=0.4, color=INK_MUTED, alpha=0.5,
             label="1 window", zorder=1)
@@ -291,8 +321,15 @@ def illus_averaging_gain(path: str) -> str:
     ax.set_yticks([-10, -5, 0, 5, 10])
     ax.legend(frameon=False, fontsize=7.5, loc="upper center", ncol=3,
               handlelength=1.5, columnspacing=0.9, handletextpad=0.4)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
 
-    # --- right: real SNR from the package, on-grid vs off-grid --------------
+
+def _grid_penalty_panel(ax) -> None:
+    """Real SNR from the package's own measurement path, on-grid vs off-grid."""
+    from dpoae.analysis import measure_band
+    from dpoae.stimulus import plan_primaries
+
     rate = 44100.0
     plan = plan_primaries(2000.0, 1.22)
     durations = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -311,14 +348,13 @@ def illus_averaging_gain(path: str) -> str:
     on = snr_curve(plan["f1"], plan["f2"])
     off = snr_curve(2000.0 / 1.22, 2000.0)        # f1 = 1,639.344 Hz, off grid
 
-    ax = axes[1]
     ax.plot(durations, on, "o-", color=BLUE, ms=3.8, lw=1.3,
             label="on the 1 Hz grid")
     ax.plot(durations, off, "s--", color=ORANGE, ms=3.8, lw=1.3,
             label="off grid ($f_1$ = 1,639.34 Hz)")
     ax.axhline(7.0, color=INK_MUTED, ls=":", lw=0.8)
-    ax.annotate("7 dB threshold", (durations[0], 7.0), xytext=(2, -3),
-                textcoords="offset points", ha="left", va="top",
+    ax.annotate("7 dB threshold", (durations[-1], 7.0), xytext=(-1, -3),
+                textcoords="offset points", ha="right", va="top",
                 fontsize=7, color=INK_MUTED, family=ARIAL)
     ax.set_xlabel("Windows averaged", fontsize=9, family=ARIAL)
     ax.set_ylabel("Measured SNR (dB)", fontsize=9, family=ARIAL)
@@ -326,14 +362,8 @@ def illus_averaging_gain(path: str) -> str:
                  family=ARIAL, loc="left")
     ax.set_xticks(durations)
     ax.legend(frameon=False, fontsize=7.5, loc="center left")
-
-    for ax in axes:
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(path, dpi=220, facecolor="white", bbox_inches="tight", pad_inches=0.06)
-    plt.close(fig)
-    return path
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
 
 
 def illus_finding(path: str) -> str:
@@ -585,6 +615,7 @@ ILLUSTRATIONS = {
     "pipeline": illus_pipeline,
     "noise_window": illus_noise_window,
     "averaging": illus_averaging_gain,
+    "grid_penalty": illus_grid_penalty,
     "finding": illus_finding,
     "frequency_plan": illus_frequency_plan,
 }
